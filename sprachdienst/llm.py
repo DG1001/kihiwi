@@ -134,7 +134,12 @@ _WERKZEUG_ROH = re.compile(r'<tool_call>\s*(.*?)\s*</tool_call>', re.S)
 # abgeschnittenen Aufruf wird ein Werkzeug mit leeren Argumenten. Kuerzer
 # gemessen bringt ohnehin nichts -- ein echter Aufruf dauert bei 40 wie bei
 # 200 Token rund eine Sekunde.
-WERKZEUG_TOKEN = 80
+#
+# TEST 06.12.2026 (Qwen4-35B-A3B): 400 statt 80. Qwen4 schreibt Rechercheauftraege
+# mit bis zu 283 Token Argument; bei 80 brach jeder ab (0 von 9), bei 160 gelang
+# die Haelfte (4 von 9), bei 400 alle (9 von 9). Zurueck auf 80, wenn ein anderes
+# Modell der Vorgabe wird und die Prosa-Absage in der Werkzeugrunde wieder teuer ist.
+WERKZEUG_TOKEN = 400
 
 ERSTER_MIN = 25          # kuerzer klingt abgehackt
 ERSTER_MAX = 60          # laenger kostet unnoetig Zeit
