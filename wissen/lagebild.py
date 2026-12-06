@@ -49,7 +49,7 @@ KONFIG = (konfig.WURZEL / "wissen" / "lagebild.json"
           else konfig.WURZEL / "wissen" / "lagebild.beispiel.json")
 VORGABEN = {"status": [], "vorzeigbar": [], "tage": 14, "commits_max": 80,
             "eingabe_zeichen": 120_000, "dokument_zeichen": 12_000,
-            "modelle": ["qwen3.8-flash-next", "nemotron-3.5-super"],
+            "modelle": ["qwen3.8-flash-next", "nemotron-3.5-super", "qwen4-35b-a3b"],
             "nachts_bis": "06:00"}
 
 # Reihenfolge und Ueberschriften sind fest: Erzeugung, Pruefung und Anzeige
