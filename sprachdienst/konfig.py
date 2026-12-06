@@ -23,6 +23,15 @@ LLM_URL   = os.environ.get("KIHIWI_LLM", "http://127.0.0.1:8889/v1")
 # antwortet vLLM auf jede Anfrage mit 404. dienste.sh warnt beim Start, wenn
 # beide auseinanderlaufen -- diese Fehlerklasse hat dreimal zugeschlagen.
 LLM_MODEL = os.environ.get("KIHIWI_MODEL", "qwen4-35b-a3b")
+# Denkaufwand des Rechercheagenten (hermes --reasoning), je Modell. Der Schluessel
+# ist der Anfang des Modellnamens. Hermes nimmt sonst den Wert aus
+# ~/.hermes/config.yaml, eine Datei ausserhalb des Repos: Qwen4 lehnt dort
+# "medium" mit HTTP 400 ab, die Recherche endete mit dieser Fehlermeldung.
+# Neues Modell mit abweichender Wertemenge -> hier eintragen. Unbekannte Modelle
+# bekommen RECHERCHE_DENKEN_STANDARD. Pro Lauf ueberstimmbar:
+# KIHIWI_RECHERCHE_DENKEN=high ./dienste.sh start
+RECHERCHE_DENKEN_JE_MODELL = {"qwen4": "low"}
+RECHERCHE_DENKEN_STANDARD = "medium"
 # Zusaetzliche Felder fuer jede Anfrage an das Modell, als JSON-Objekt. Was ein
 # Motor als Startflagge kennt, verlangt ein anderer im Rumpf: vLLM schaltet das
 # Nachdenken mit --default-chat-template-kwargs ab, llama-server hat dafuer

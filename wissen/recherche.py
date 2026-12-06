@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -80,6 +81,22 @@ VORLAGE_TREFFER = 8
 _STATUSZEILE = re.compile(
     r"^\s*(?:[⏱🔧⚠✓✗ℹ️🔍📎🌐]|"
     r"(?:Auto-repaired|Approval|Timeout|Warning|Denying)\b).*$", re.M)
+
+
+def denkaufwand(modell: str) -> str:
+    """Wert fuer `hermes --reasoning`: Umgebung vor Tabelle vor Standard.
+
+    Steht bewusst im Repo und nicht in ~/.hermes/config.yaml: ein Modellwechsel
+    soll nicht an einer Datei ausserhalb des Repos scheitern (Qwen4 verwirft
+    "medium" mit HTTP 400).
+    """
+    ueberstimmt = os.environ.get("KIHIWI_RECHERCHE_DENKEN", "").strip()
+    if ueberstimmt:
+        return ueberstimmt
+    for anfang, wert in konfig.RECHERCHE_DENKEN_JE_MODELL.items():
+        if modell.startswith(anfang):
+            return wert
+    return konfig.RECHERCHE_DENKEN_STANDARD
 
 
 def _ohne_statuszeilen(text: str) -> str:
@@ -227,7 +244,8 @@ class Recherche:
         p = await asyncio.create_subprocess_exec(
             str(HERMES), "chat", "-Q", "--no-restore-cwd",
             "--in", str(ARBEIT),
-            "-m", konfig.LLM_MODEL, "-t", WERKZEUGE, "-q", frage,
+            "-m", konfig.LLM_MODEL, "--reasoning", denkaufwand(konfig.LLM_MODEL),
+            "-t", WERKZEUGE, "-q", frage,
             cwd=str(ARBEIT),
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
         self._proz = p

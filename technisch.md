@@ -33,14 +33,24 @@ schaltet es auch auf Anfrage aus. Der Prefix-Cache wirkt (0,4 s statt 4,6 s bei
 Die Werkzeugrunde braucht `WERKZEUG_TOKEN = 400` (siehe `llm.py`): Qwen4 schreibt
 Rechercheaufträge bis 283 Token lang, bei 80 brach jeder ab.
 
-**Rechercheagent (Hermes) und `reasoning_effort`.** Hermes schickt den Wert aus seiner
-Konfiguration (`~/.hermes/config.yaml`, Schlüssel `reasoning_effort`) bei jeder Anfrage
-mit. Qwen4 lehnt `medium` und `minimal` mit HTTP 400 ab ("unsupported Qwen4
-reasoning_effort"), die Recherche endete dann mit dieser Fehlermeldung als Ergebnis.
-Angenommen werden `none`, `low`, `high` und `xhigh` (der Wert `off` scheitert schon am
-JSON-Format, obwohl die Fehlermeldung ihn nennt). Eingestellt ist `low`; eine Recherche
-mit Websuche dauerte damit rund 200 s (bei anderen Modellen 25 bis 65 s). Wer das
-Modell wechselt, prüft den Wert: die meisten anderen Modelle nehmen `medium`.
+**Rechercheagent (Hermes) und `reasoning_effort`.** Hermes nimmt den Wert sonst aus
+`~/.hermes/config.yaml` (Schlüssel `reasoning_effort`), einer Datei außerhalb des
+Repos. Qwen4 lehnt `medium` und `minimal` mit HTTP 400 ab ("unsupported Qwen4
+reasoning_effort"); die Recherche endete dann mit dieser Fehlermeldung als Ergebnis.
+Angenommen werden `none`, `low`, `high` und `xhigh` (`off` scheitert schon am
+JSON-Format, obwohl die Fehlermeldung es nennt). Deshalb gibt der Dienst den Wert
+selbst mit (`hermes --reasoning`, überstimmt die Config): `denkaufwand()` in
+`wissen/recherche.py` liest die Tabelle `RECHERCHE_DENKEN_JE_MODELL` in
+`sprachdienst/konfig.py` (Schlüssel = Anfang des Modellnamens, derzeit `qwen4` → `low`),
+sonst `RECHERCHE_DENKEN_STANDARD` (`medium`). Pro Lauf überstimmbar mit
+`KIHIWI_RECHERCHE_DENKEN`. Ein neues Modell mit anderer Wertemenge bekommt eine Zeile in
+der Tabelle; die Config von Hermes muss niemand mehr anfassen.
+Geprüft mit `.venv/bin/python -m wissen.recherche_test [--live]`.
+
+Messung zum Wert: mit `low` dauerte eine Recherche mit Websuche rund 200 s (bei anderen
+Modellen 25 bis 65 s), lieferte aber Preisspannen mit Quellen. Mit `none` kam nach 16 s
+eine Antwort ohne Websuche, nur aus der Wissensdatenbank, und damit ohne Antwort auf
+die Frage. `none` taugt für "Internetrecherche" nicht.
 
 Davor war `nemo35super` die Vorgabe (Nemotron-3.5-Super über vLLM, Modellname
 `nemotron-3.5-super`, GPU_UTIL 0.75), seit dem 03.11.2026. Im Betrieb war es
