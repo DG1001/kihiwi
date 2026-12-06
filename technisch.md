@@ -16,9 +16,24 @@ und GPU teilen sich diese Bandbreite, ein großes CPU-Modell hilft nicht.
 
 `~/.local/bin/model-switch` — es läuft immer nur **ein** großes Modell.
 Argumente: `ds4` | `ornith` | **`ornith-voice`** | `qwen36nvfp4` | `qwen38` |
-`nemotron` | `nemotronspec` | `qwenvl30` | `qwen38flash` | **`nemo35super`** | `stop` | `status`.
+`nemotron` | `nemotronspec` | `qwenvl30` | `qwen38flash` | `nemo35super` | **`qwen4moe-voice`** | `stop` | `status`.
 
-**Vorgabe ist `nemo35super`** (Nemotron-3.5-Super über vLLM, Modellname
+**Vorgabe ist `qwen4moe-voice`** (Qwen4-35B-A3B in FP8 über vLLM, Modellname
+`qwen4-35b-a3b`, GPU_UTIL 0.68), seit dem 06.12.2026. Gemessen: Prüfstand zweimal
+86 von 86 Punkten (27:59 und 20:12 Minuten), Lagebild in 40 s mit 86 Eingaben und
+0 entfernten Punkten, 3 B aktive Parameter, 40–50 tok/s mit MTP. Das Modell
+braucht allein rund 72 GiB (Gewichte samt N-Gramm-Tabelle im Host-Speicher,
+Aktivierungen, CUDA-Graphen); 0.55 wie bei den anderen `-voice`-Profilen reicht
+nicht, 0.64 scheiterte beim Start (1,51 GiB KV-Cache frei, 2,02 GiB für 131072
+Kontext nötig). Mit 0.68 bleiben rund 30 GiB für Whisper, Piper und den Rest.
+Ohne Angabe denkt das Modell nicht; `reasoning_effort: "none"` (nicht `"off"`)
+schaltet es auch auf Anfrage aus. Der Prefix-Cache wirkt (0,4 s statt 4,6 s bei
+16.600 Token Prompt), obwohl die Trefferquote im vLLM-Protokoll 0,0 % zeigt.
+
+Die Werkzeugrunde braucht `WERKZEUG_TOKEN = 400` (siehe `llm.py`): Qwen4 schreibt
+Rechercheaufträge bis 283 Token lang, bei 80 brach jeder ab.
+
+Davor war `nemo35super` die Vorgabe (Nemotron-3.5-Super über vLLM, Modellname
 `nemotron-3.5-super`, GPU_UTIL 0.75), seit dem 03.11.2026. Im Betrieb war es
 schon vorher: Der Wächter lief mit `KIHIWI_PROFIL=nemo35super`, während in
 `dienste.sh` und `konfig.py` noch `qwen38flash` stand. Das ist dieselbe
@@ -45,7 +60,7 @@ die gleiche Bauart und den gleichen Durchsatz wie Ornith (78,3 gegen
 Wissen, wenn nichts zu finden ist.
 
 ```bash
-./dienste.sh start                                   # Nemotron-3.5-Super
+./dienste.sh start                                   # Qwen4-35B-A3B
 KIHIWI_PROFIL=qwen38flash ./dienste.sh start         # Qwen3.8-Flash-Next
 KIHIWI_PROFIL=qwen36nvfp4-voice ./dienste.sh start   # Qwen3.6-35B-A3B NVFP4
 KIHIWI_PROFIL=ornith-voice ./dienste.sh start        # Ornith
@@ -286,7 +301,7 @@ Konfiguration und Stand legt der Befehl selbst in `logs/` ab.
 
 | Dienst | Adresse | Anmerkung |
 |---|---|---|
-| Modellserver | `127.0.0.1:8889` | je nach Profil vLLM-Container `vllm-model` (Vorgabe `nemo35super`) oder llama.cpp |
+| Modellserver | `127.0.0.1:8889` | je nach Profil vLLM-Container `vllm-model` (Vorgabe `qwen4moe-voice`) oder llama.cpp |
 | whisper-server | `127.0.0.1:8910` | large-v3-turbo, `-l de` |
 | Reranker | `127.0.0.1:8912` | bge-reranker-v2-m3 Q8, `llama-server --reranking` auf der GPU, Prozessname `kihiwi-rerank` |
 | Sprachdienst | `127.0.0.1:8920` | Monitor unter `http://127.0.0.1:8920/` |
@@ -349,8 +364,17 @@ dran und ist austauschbar, ohne dass Turn-Taking und Audio neu gebaut werden.
 
 **Protokoll** auf `/audio`: Client sendet Binärrahmen (PCM int16 mono 16 kHz) und
 JSON-Befehle (`mikro`, `aufnahme`, `ansprechen`, `abbrechen`); der Dienst sendet
-JSON (`zustand`, `text`, `ton`, `ton_ende`) und Binäraudio. `/monitor` liefert nur
+JSON (`zustand`, `text`, `ton`, `ton_ende`, `warten`) und Binäraudio. `/monitor` liefert nur
 den Zustand, `GET /` die Monitorseite.
+
+**Wartezeichen.** Die Anzeige "Denkt nach" sieht nur, wer hinschaut. Kommt nach
+`WARTEZEICHEN_S` (Vorgabe 2,5 s, `KIHIWI_WARTEZEICHEN_S=0` schaltet es ab) noch
+kein Ton, schickt der Dienst einmal `{"typ": "warten"}`; `/klient` spielt dazu ein
+leises, fallendes "tü-dup" (zwei Sinustöne, 587 und 440 Hz, Spitzenpegel 0,07
+gegenüber 0,22 beim Wecker-Gong). Es kommt höchstens einmal je Antwort, nie bei
+Plauderfragen (erster Ton unter 1 s) und nicht bei stummgeschalteten Verbindungen.
+Die Jitsi-Brücke kennt den Typ nicht und ignoriert ihn. Geprüft mit
+`.venv/bin/python -m sprachdienst.wartezeichen_test [--live]`.
 
 ### Browser-Client für den Test
 

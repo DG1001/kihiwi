@@ -432,6 +432,7 @@ class Sitzung:
         self.antwort_task: asyncio.Task | None = None
         self.letzte_ansprache = 0.0
         self.web_benutzt = False
+        self.ton_gesendet = False      # seit Antwortbeginn schon etwas gesprochen?
         # Vorlesen laesst sich je Verbindung abschalten -- fuer den Fall, dass
         # jemand tippt und nicht will, dass der Rechner im Raum antwortet.
         # Vorgabe an: der Assistent ist zuerst ein Sprachassistent.
@@ -756,6 +757,8 @@ class Sitzung:
         Grenze blieb der Assistent dann stumm stehen, ohne Fehler, ohne
         Rueckfallebene. Ein haengender Motor sieht aus wie ein langsames
         Modell; hier soll er wie ein Fehler aussehen."""
+        self.ton_gesendet = False
+        warten = asyncio.create_task(self._wartezeichen())
         try:
             await asyncio.wait_for(self._antworten(ep), timeout=konfig.ANTWORT_MAX_S)
         except asyncio.TimeoutError:
@@ -784,9 +787,31 @@ class Sitzung:
             except Exception:
                 pass
         finally:
+            warten.cancel()
             self.letzte_ansprache = time.time()
             if HALTER.z.phase in (Phase.DENKEN, Phase.ANTWORTEN):
                 HALTER.setzen(phase=Phase.BEREIT if HALTER.z.mikro else Phase.LEERLAUF)
+
+    async def _wartezeichen(self):
+        """Ein leises Zeichen, wenn nach WARTEZEICHEN_S noch nichts zu hoeren ist.
+
+        Die Anzeige "Denkt nach" sieht nur, wer hinschaut; im Labor spricht man
+        mit dem Assistenten und schaut woanders hin. Dann sind 3 bis 9 s Stille
+        nicht von einem Ausfall zu unterscheiden. Das Zeichen kommt hoechstens
+        einmal je Antwort und nur, wenn bis dahin kein Ton ausgegeben wurde;
+        der Client spielt es als kurzes, leises "tue-dup". Stumm geschaltete
+        Verbindungen (self.vorlesen) bekommen nichts, ebenso Clients, die den
+        Nachrichtentyp nicht kennen (Jitsi-Bruecke): sie ignorieren ihn."""
+        if konfig.WARTEZEICHEN_S <= 0:
+            return
+        try:
+            await asyncio.sleep(konfig.WARTEZEICHEN_S)
+            if not self.ton_gesendet and self.vorlesen:
+                await self.ws.send(json.dumps({"typ": "warten"}))
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:                     # Verbindung weg: nichts zu tun
+            log.debug("Wartezeichen nicht gesendet: %r", e)
 
     async def _antworten(self, ep):
         import time as _t
@@ -1831,6 +1856,7 @@ class Sitzung:
         async for pcm, rate in tts.sprich(satz):
             if erster:
                 log.info("  TTS erster Ton nach %.0f ms", (_t.time()-_ts)*1000)
+                self.ton_gesendet = True
                 await self.ws.send(json.dumps({"typ": "ton", "rate": rate}))
                 erster = False
             await self.ws.send(pcm)

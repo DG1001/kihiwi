@@ -21,7 +21,7 @@ Entscheidungen und Fehlschläge zusätzlich als Eintrag in `entwicklung.md`.
 
 ## Regeln, die immer gelten
 
-- **Modell starten mit `model-switch ornith-voice`**, nicht `ornith`. Letzteres
+- **Modell starten mit `model-switch qwen4moe-voice`** (die Vorgabe), nicht mit dem Prüfstandsprofil `qwen4moe`. Letzteres
   ist das Prüfstandsprofil und belegt den ganzen Speicher.
 - **Dienste über `./dienste.sh`** starten, stoppen und prüfen.
 - **Niemals an `0.0.0.0` oder `[::]` binden.** Die Maschine hat eine weltweit

@@ -70,7 +70,14 @@ C_VLLM=vllm-model          # Containername, den model-switch vergibt
 # liegengebliebene Vorgabe wie am 14.10. Qwen3.8-Flash-Next (qwen38flash)
 # antwortet etwa doppelt so schnell (erster Ton 0,5 statt 1,0 s), Nemotron ist
 # das groessere Modell und erzeugt das Lagebild schneller (21-51 statt 105 s).
-PROFIL_VORGABE=nemo35super
+#
+# Qwen4-35B-A3B (vLLM, qwen4moe-voice, GPU_UTIL 0.68) seit dem 06.12.2026 als
+# Vorgabe. Pruefstand zweimal 86/86 (27:59 und 20:12), Lagebild in 40 s ohne
+# entfernte Punkte, Werkzeugaufrufe mit WERKZEUG_TOKEN=400 vollstaendig (siehe
+# llm.py). Der Waechter startet dieses Profil neu; steht hier ein anderes als das
+# geladene, tauscht er beim ersten Aussetzer das Modell. 0.55 reicht fuer dieses
+# Modell nicht, es braucht allein etwa 72 GiB.
+PROFIL_VORGABE=qwen4moe-voice
 PROFIL="${KIHIWI_PROFIL:-$PROFIL_VORGABE}"
 # Untergrenze in GiB, unter der es fuer den Sprachstapel eng wird.
 # whisper.cpp (CUDA), Piper, sherpa-onnx und der Sprachdienst brauchen

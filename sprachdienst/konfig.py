@@ -22,7 +22,7 @@ LLM_URL   = os.environ.get("KIHIWI_LLM", "http://127.0.0.1:8889/v1")
 # Muss zum Vorgabeprofil in dienste.sh passen (KIHIWI_PROFIL), sonst
 # antwortet vLLM auf jede Anfrage mit 404. dienste.sh warnt beim Start, wenn
 # beide auseinanderlaufen -- diese Fehlerklasse hat dreimal zugeschlagen.
-LLM_MODEL = os.environ.get("KIHIWI_MODEL", "nemotron-3.5-super")
+LLM_MODEL = os.environ.get("KIHIWI_MODEL", "qwen4-35b-a3b")
 # Zusaetzliche Felder fuer jede Anfrage an das Modell, als JSON-Objekt. Was ein
 # Motor als Startflagge kennt, verlangt ein anderer im Rumpf: vLLM schaltet das
 # Nachdenken mit --default-chat-template-kwargs ab, llama-server hat dafuer
@@ -118,6 +118,12 @@ WEB_SUCHE = os.environ.get("KIHIWI_WEB", "1") not in ("0", "aus", "nein")
 # Hartes Zeitlimit fuer einen Antwortlauf inklusive Werkzeugen. vLLM haengt
 # sich gelegentlich auf; ohne Grenze bleibt der Assistent stumm stehen.
 ANTWORT_MAX_S = 45
+
+# Nach so vielen Sekunden ohne Ton schickt der Dienst einmal {"typ": "warten"};
+# der Browser-Client spielt dazu ein leises "tue-dup". Bei Plauderfragen (unter
+# 1 s bis zum ersten Ton) kommt es nie, bei Wissensfragen mit Suche (gemessen 2,5
+# bis 9 s mit Qwen4-35B-A3B) meist. 0 schaltet es ab (KIHIWI_WARTEZEICHEN_S=0).
+WARTEZEICHEN_S = float(os.environ.get("KIHIWI_WARTEZEICHEN_S", "2.5"))
 
 # Kern des Lagebilds auch im Prompt der Werkzeugrunde? Nur, wenn die Messung
 # zeigt, dass die Werkzeugaufrufe dadurch nicht seltener werden -- ein langer

@@ -2719,3 +2719,35 @@ eine feste Ersetzungsliste und ein Begriff mehr in der Vokabelliste: 87 von 90,
 der Rest nur Schreibweisen. Weil die Regeln aus denselben Aufnahmen stammen,
 steht die Gegenprobe mit einer zweiten Stimme noch aus.
 
+## 06.12.2026: Qwen4-35B-A3B als Vorgabe, dazu ein Wartezeichen
+
+**Anlass.** Alibaba hat am 04.12. Qwen4-35B-A3B freigegeben (multimodales MoE, FP8
+60 GB, Apache 2.0). Geprüft wurde, ob es das bisherige Vorgabemodell ersetzen kann.
+
+**Gemessen.**
+- Prüfstand (vier Aufgaben, 86 Punkte): zweimal volle Punktzahl, 27:59 und 20:12 Minuten.
+- `werkzeug_messung`: 25 von 36 mit `WERKZEUG_TOKEN = 80`, 33 von 36 mit 400. Der Rest
+  bei `recherche` (0 von 9 bei 80, 4 von 9 bei 160, 9 von 9 bei 400) war reine
+  Abschneidung: Qwen4 schreibt das Argument eines Rechercheauftrags bis zu 283 Token
+  lang. Bei `aufzeichnung` (6 von 9) ruft das Modell nichts, wenn die Aufzeichnung
+  laut Prompt schon aus ist, und sagt das; die Messung zählt es als Fehler.
+- Lagebild erzeugen: 86 Eingaben, 0 entfernte Punkte, 40 s, 25 Punkte (bisher 37).
+- Zeit bis zum ersten Ton: 0,6 s bei Plauderei, 2,5 bis 9 s bei Wissensfragen mit Suche.
+
+**Falsche Annahme.** Die Trefferquote des Prefix-Caches steht im vLLM-Protokoll auf
+0,0 %, und daraus wurde geschlossen, er wirke nicht. Die Messung zeigte das Gegenteil
+(0,4 s statt 4,6 s bei 16.600 Token). Das Protokoll ist hier kein Maßstab. Der Schalter
+`--mamba-cache-mode`, der bei Qwen3.8 nötig war, ist in diesem Abbild gar nicht
+vorhanden und wird nicht gebraucht.
+
+**Nebenfund.** Wird das Modell weggenommen, bleibt der Sprachdienst hängen: er hört
+weiter an `:8920`, antwortet aber nicht mehr. Ein `./dienste.sh neustart` behebt es.
+Ob er in einer Antwortschleife wartet, ist nicht untersucht.
+
+**Wartezeichen.** Bei 2,5 bis 9 s Stille bis zum ersten Ton sieht nur der "Denkt nach"
+und der Avatar, wer auf den Bildschirm schaut. Jetzt kommt nach 2,5 s einmal ein leises
+"tü-dup" (siehe `technisch.md`).
+
+**Offen.** Das nächtliche Lagebild erlaubt Qwen4 erst, wenn es in `wissen/lagebild.py`
+(Schlüssel `modelle`) oder in der lokalen `lagebild.json` steht.
+
