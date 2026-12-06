@@ -407,7 +407,7 @@ start_vllm() {
             # Nicht ungefragt umschalten: auf dieser Maschine wird auch gemessen,
             # und ein Wechsel kostet zwei Minuten Ladezeit.
             warn "nur ${frei} GiB frei — der Sprachstapel braucht mehr Luft"
-            info "  Sprachprofil: model-switch ornith-voice (GPU_UTIL 0.55)"
+            info "  Sprachprofil: model-switch qwen4moe-voice (GPU_UTIL 0.68; 0.55 reicht dafuer nicht)"
             info "  anderes Modell: GPU_UTIL=0.55 model-switch <profil>"
         fi
         return 0
