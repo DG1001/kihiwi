@@ -33,6 +33,15 @@ schaltet es auch auf Anfrage aus. Der Prefix-Cache wirkt (0,4 s statt 4,6 s bei
 Die Werkzeugrunde braucht `WERKZEUG_TOKEN = 400` (siehe `llm.py`): Qwen4 schreibt
 Rechercheaufträge bis 283 Token lang, bei 80 brach jeder ab.
 
+**Rechercheagent (Hermes) und `reasoning_effort`.** Hermes schickt den Wert aus seiner
+Konfiguration (`~/.hermes/config.yaml`, Schlüssel `reasoning_effort`) bei jeder Anfrage
+mit. Qwen4 lehnt `medium` und `minimal` mit HTTP 400 ab ("unsupported Qwen4
+reasoning_effort"), die Recherche endete dann mit dieser Fehlermeldung als Ergebnis.
+Angenommen werden `none`, `low`, `high` und `xhigh` (der Wert `off` scheitert schon am
+JSON-Format, obwohl die Fehlermeldung ihn nennt). Eingestellt ist `low`; eine Recherche
+mit Websuche dauerte damit rund 200 s (bei anderen Modellen 25 bis 65 s). Wer das
+Modell wechselt, prüft den Wert: die meisten anderen Modelle nehmen `medium`.
+
 Davor war `nemo35super` die Vorgabe (Nemotron-3.5-Super über vLLM, Modellname
 `nemotron-3.5-super`, GPU_UTIL 0.75), seit dem 03.11.2026. Im Betrieb war es
 schon vorher: Der Wächter lief mit `KIHIWI_PROFIL=nemo35super`, während in
