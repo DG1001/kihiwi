@@ -2784,3 +2784,10 @@ Ergebnis statt mit Fehlermeldung. Die neue Funktion `_auswerten()` liest beide
 Kanäle und lässt einen Auftrag ohne Antwort scheitern. Test:
 `wissen.recherche_test`, Teil `auswertung()`.
 
+**Hermes auf v1.0.7 aktualisiert** (vorher v0.21.0 vom September, gut 60.000
+Commits zurück). Die Konfiguration wurde auf ein neues Format umgeschrieben, Modell,
+Kontext, Denkaufwand und Suche blieben erhalten. Geprüft: Mitschnitt der Anfragen
+(Denkaufwand auf oberster Ebene, Kennung auf stderr im neuen Format `local-…`),
+`recherche_test --live`, dieselbe Recherche wie vor dem Update (91 s statt 107 s,
+richtig belegt).
+

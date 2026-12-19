@@ -80,6 +80,8 @@ auxiliary:
 
 `extra_body` landet unverändert auf oberster Ebene der Anfrage. Geprüft am
 19.12.2026 mit einem Mitschnitt der Anfragen und mit `POST /apply-template`.
+Seit dem Update auf v1.0.7 schickt `hermes chat -q` keinen Titelaufruf mehr;
+der Eintrag schadet nicht und bleibt für Fassungen, die es wieder tun.
 Eine Recherche mit Websuche (Schichtaufbau von Glimmer selbst, prüfbar an den
 Metadaten der Modelldatei) dauerte so 107 s: Titelaufruf 168 Token, dann zwölf
 Schritte des Agenten mit 23–98 tok/s, bis 26.500 Token Kontext. Die Antwort war
@@ -1992,8 +1994,8 @@ weiterleiten, ohne die Zählung mitzunehmen.
 
 ## Hermes
 
-NousResearch Hermes Agent v0.20.5 in `~/.hermes/hermes-agent`, läuft gegen das
-lokal geladene Modell. Interaktiv: `hermes chat --no-restore-cwd --in .`
+NousResearch Hermes Agent v1.0.7 (Hauptzweig vom 19.12.2026, vorher v0.21.0) in
+`~/.hermes/hermes-agent`, läuft gegen das lokal geladene Modell. Interaktiv: `hermes chat --no-restore-cwd --in .`
 Kandidat als Agent-Basis, mit Vorbehalten:
 
 - **`-z/--oneshot` nimmt die erste Antwort als Ergebnis** — bei langen Aufgaben
