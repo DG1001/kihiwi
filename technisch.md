@@ -80,6 +80,10 @@ auxiliary:
 
 `extra_body` landet unverändert auf oberster Ebene der Anfrage. Geprüft am
 19.12.2026 mit einem Mitschnitt der Anfragen und mit `POST /apply-template`.
+Eine Recherche mit Websuche (Schichtaufbau von Glimmer selbst, prüfbar an den
+Metadaten der Modelldatei) dauerte so 107 s: Titelaufruf 168 Token, dann zwölf
+Schritte des Agenten mit 23–98 tok/s, bis 26.500 Token Kontext. Die Antwort war
+richtig und belegt.
 
 Messung zum Wert: mit `low` dauerte eine Recherche mit Websuche rund 200 s (bei anderen
 Modellen 25 bis 65 s), lieferte aber Preisspannen mit Quellen. Mit `none` kam nach 16 s
