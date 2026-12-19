@@ -996,6 +996,15 @@ Monitor.
 length exceeded" ab, deshalb steht `ornith-voice` auf 131072. Aufruf mit
 `hermes chat -Q` (programmatischer Modus, nur die Antwort).
 
+**Bei `-Q` stehen Sitzungskennung und Fehler auf stderr, die Antwort auf stdout.**
+`_auswerten()` in `wissen/recherche.py` sucht die Kennung (`session_id: …`) in
+beiden Kanälen; ältere Hermes-Fassungen schrieben sie auf stdout. **Ohne Antwort
+gilt der Auftrag als gescheitert, auch bei Rückgabewert 0:** ein vom Server
+abgelehnter Aufruf (etwa HTTP 400) endet so, und die Meldung steht nur auf stderr.
+Bis zum 19.12.2026 las der Dienst nur stdout. Die Kennung fehlte in den
+abgelegten Ergebnissen, und ein gescheiterter Auftrag wurde zum leeren Ergebnis,
+das Kiwi als „Das Ergebnis ist eine Aufstellung" ansagte.
+
 **Der Agent bekommt ein eigenes Arbeitsverzeichnis, `zustand/hermes/`.** Sonst
 erbt er das des Sprachdienstes — also das Repo — und legt dort ab, was er
 unterwegs baut; ein Wetterauftrag hinterliess eine 20-KB-HTML-Seite neben der

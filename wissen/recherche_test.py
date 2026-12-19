@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 from sprachdienst import konfig
-from wissen.recherche import denkaufwand
+from wissen.recherche import _auswerten, denkaufwand
 
 
 def regeln():
@@ -33,6 +33,29 @@ def regeln():
     assert set(konfig.RECHERCHE_DENKEN_JE_MODELL.values()) | {konfig.RECHERCHE_DENKEN_STANDARD} <= bekannt
 
 
+
+def auswertung():
+    """hermes -Q: Antwort auf stdout, Sitzungskennung und Fehler auf stderr."""
+    assert _auswerten("bereit\n", "\nsession_id: 20261219_161158_06e0ad\n", 0) == \
+        ("bereit", "20261219_161158_06e0ad")
+    # aeltere Fassungen schrieben die Kennung auf stdout
+    assert _auswerten("session_id: abc\nbereit\n", "", 0) == ("bereit", "abc")
+    # Fehler ohne Antwort: Hermes endet mit 0, die Meldung steht nur auf stderr.
+    # Frueher wurde daraus ein leeres Ergebnis ("Das Ergebnis ist eine Aufstellung").
+    try:
+        _auswerten("", "Error: HTTP 400: unsupported reasoning_effort\n\nsession_id: x\n", 0)
+    except RuntimeError as e:
+        assert "HTTP 400" in str(e) and "session_id" not in str(e), e
+    else:
+        raise AssertionError("leere Antwort mit Fehler auf stderr muss scheitern")
+    try:
+        _auswerten("\n", "\nsession_id: x\n", 0)
+    except RuntimeError as e:
+        assert "keine Antwort" in str(e), e
+    else:
+        raise AssertionError("leere Antwort muss scheitern")
+
+
 def live():
     modell = konfig.LLM_MODEL
     wert = denkaufwand(modell)
@@ -50,6 +73,7 @@ def live():
 
 if __name__ == "__main__":
     regeln()
+    auswertung()
     print("Regeln ok")
     if "--live" in sys.argv:
         live()

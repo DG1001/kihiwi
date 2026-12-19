@@ -104,6 +104,34 @@ def _ohne_statuszeilen(text: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
+_SITZUNG = re.compile(r"^\s*session_id:\s*(\S+)\s*$", re.M)
+
+
+def _auswerten(aus: str, fehler: str, rc: int) -> tuple[str, str]:
+    """Antwort und Sitzungskennung aus der Ausgabe von `hermes chat -Q`.
+
+    Hermes schreibt im Modus -Q die Antwort auf stdout, die Kennung und
+    Fehlermeldungen auf stderr. Aeltere Fassungen schrieben die Kennung auf
+    stdout, daher wird in beiden gesucht. **Ohne Antwort ist der Auftrag
+    gescheitert, auch bei Rueckgabewert 0:** ein abgelehnter Aufruf (etwa
+    HTTP 400) endet so, die Meldung steht nur auf stderr. Bis zum 19.12.2026
+    wurde daraus ein leeres Ergebnis, und Kiwi sagte "Das Ergebnis ist eine
+    Aufstellung".
+    """
+    treffer = _SITZUNG.search(fehler) or _SITZUNG.search(aus)
+    sitzung = treffer.group(1) if treffer else ""
+    text = _ohne_statuszeilen(_SITZUNG.sub("", aus))
+    if text:
+        return text, sitzung
+    meldung = _SITZUNG.sub("", fehler).strip()
+    fehlerzeilen = [z for z in meldung.splitlines() if z.lstrip().startswith("Error")]
+    if fehlerzeilen:
+        raise RuntimeError("\n".join(fehlerzeilen)[:300])
+    if meldung:
+        raise RuntimeError(f"Hermes endete mit {rc}: {meldung[-300:]}")
+    raise RuntimeError(f"Hermes lieferte keine Antwort (Rueckgabewert {rc})")
+
+
 def _unterlagen(frage: str) -> str:
     """Auszuege aus dem eigenen Index, die dem Auftrag vorangestellt werden.
 
@@ -260,20 +288,8 @@ class Recherche:
             raise
         finally:
             self._proz = None
-        text = aus.decode(errors="replace").strip()
-        if p.returncode != 0 and not text:
-            raise RuntimeError(fehler.decode(errors="replace")[:200])
-        # -Q stellt die Kennung voran, aber nicht immer als erste Zeile.
-        sitzung = ""
-        zeilen = text.splitlines()
-        behalten = []
-        for z in zeilen:
-            m = re.match(r"\s*session_id:\s*(\S+)\s*$", z)
-            if m and not sitzung:
-                sitzung = m.group(1)
-            else:
-                behalten.append(z)
-        return _ohne_statuszeilen("\n".join(behalten)), sitzung
+        return _auswerten(aus.decode(errors="replace"),
+                          fehler.decode(errors="replace"), p.returncode)
 
     @staticmethod
     def _ablegen(a: Auftrag) -> Path:

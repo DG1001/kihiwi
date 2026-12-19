@@ -2776,3 +2776,11 @@ aber als eigener Ordner in `aufnahmen/`.
 `xhigh`. Er bekommt jetzt `reasoning_effort: low` über die Hermes-Konfiguration
 (Einzelheiten in `technisch.md`).
 
+**Sitzungskennung der Recherche.** Bei einer Probe-Recherche kam die
+Hermes-Sitzungskennung leer zurück. Ursache: Hermes schreibt sie bei `-Q`
+inzwischen auf stderr, ebenso Fehlermeldungen. Gelesen wurde nur stdout. Das
+hatte eine zweite, ernstere Folge: Ein abgelehnter Aufruf endete mit leerem
+Ergebnis statt mit Fehlermeldung. Die neue Funktion `_auswerten()` liest beide
+Kanäle und lässt einen Auftrag ohne Antwort scheitern. Test:
+`wissen.recherche_test`, Teil `auswertung()`.
+
