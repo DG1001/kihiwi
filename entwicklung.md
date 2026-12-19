@@ -2771,3 +2771,8 @@ und das Denkbudget von llama.cpp greift bei dieser Vorlage nicht. Zahlen in
 eine Aufzeichnung startet. Sie endet, wenn der Testklient sich trennt, liegt danach
 aber als eigener Ordner in `aufnahmen/`.
 
+**Rechercheagent.** Hermes läuft ebenfalls mit Glimmer. Der Hauptaufruf kommt mit
+`medium` an, der Nebenaufruf für den Sitzungstitel aber ohne wirksame Stufe, also auf
+`xhigh`. Er bekommt jetzt `reasoning_effort: low` über die Hermes-Konfiguration
+(Einzelheiten in `technisch.md`).
+

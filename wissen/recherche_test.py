@@ -20,6 +20,7 @@ def regeln():
     os.environ.pop("KIHIWI_RECHERCHE_DENKEN", None)
     assert denkaufwand("qwen4-35b-a3b") == "low"            # Qwen4 kennt kein medium
     assert denkaufwand("nemotron-3.5-super") == "medium"    # Standard
+    assert denkaufwand("muse-glimmer-1.5") == "medium"      # Glimmer: low..xhigh
     assert denkaufwand("irgendein-neues-modell") == konfig.RECHERCHE_DENKEN_STANDARD
     os.environ["KIHIWI_RECHERCHE_DENKEN"] = "high"          # Umgebung gewinnt
     try:

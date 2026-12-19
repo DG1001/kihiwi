@@ -62,6 +62,25 @@ sonst `RECHERCHE_DENKEN_STANDARD` (`medium`). Pro Lauf überstimmbar mit
 der Tabelle; die Config von Hermes muss niemand mehr anfassen.
 Geprüft mit `.venv/bin/python -m wissen.recherche_test [--live]`.
 
+**Muse Glimmer 1.5 im Rechercheagenten.** Der Standard `medium` ist für Glimmer
+gültig, eine Tabellenzeile braucht es nicht. Hermes schickt den Hauptaufruf mit
+`reasoning_effort` auf oberster Ebene, und genau dieses Feld reicht llama.cpp an die
+Vorlage weiter (`low` wird dort zu „Reasoning strength: 8“, ohne Angabe 512).
+**Ausnahme ist der Nebenaufruf für den Sitzungstitel:** er schickt
+`reasoning: {"enabled": true, "effort": …}`, das llama.cpp überhört. Glimmer denkt
+dafür auf `xhigh`, und weil der Titel neben dem Hauptaufruf läuft, belegt er den
+einzigen Platz des Servers. Abhilfe in `~/.hermes/config.yaml`:
+
+```yaml
+auxiliary:
+  title_generation:
+    extra_body:
+      reasoning_effort: low
+```
+
+`extra_body` landet unverändert auf oberster Ebene der Anfrage. Geprüft am
+19.12.2026 mit einem Mitschnitt der Anfragen und mit `POST /apply-template`.
+
 Messung zum Wert: mit `low` dauerte eine Recherche mit Websuche rund 200 s (bei anderen
 Modellen 25 bis 65 s), lieferte aber Preisspannen mit Quellen. Mit `none` kam nach 16 s
 eine Antwort ohne Websuche, nur aus der Wissensdatenbank, und damit ohne Antwort auf
