@@ -2751,3 +2751,23 @@ und der Avatar, wer auf den Bildschirm schaut. Jetzt kommt nach 2,5 s einmal ein
 **Offen.** Das nächtliche Lagebild erlaubt Qwen4 erst, wenn es in `wissen/lagebild.py`
 (Schlüssel `modelle`) oder in der lokalen `lagebild.json` steht.
 
+## 19.12.2026: Muse Glimmer 1.5 als Sprachmodell probiert
+
+Glimmer (Meta, 30B dicht) lief im Prüfstand zweimal 86 von 86 in rund 20 Minuten,
+so schnell wie Qwen4. Nach dem Umschalten antwortete der Sprachdienst nicht mehr
+brauchbar: das Modell denkt ohne Angabe auf `xhigh`, und der vorhandene Schalter
+`enable_thinking: false` wirkt bei ihm nicht.
+
+**Entscheidung.** Der Denkschalter ist jetzt eine Tabelle je Modell
+(`_DENKSCHALTER` in `llm.py`) statt einer Namensliste mit immer demselben Wert;
+Glimmer bekommt `reasoning_effort: "low"`. Test: `sprachdienst/llm_test.py`.
+
+**Ergebnis.** Mit `low` antwortet es, aber mit 18 s bis zum ersten Ton bei einer
+Wissensfrage mit Suche (Qwen4: 2,5 bis 9 s). Eine niedrigere Stufe gibt es nicht,
+und das Denkbudget von llama.cpp greift bei dieser Vorlage nicht. Zahlen in
+`technisch.md`.
+
+**Nebenfund.** `sprachdienst.klient_test` ohne Argument spielt einen Satz ein, der
+eine Aufzeichnung startet. Sie endet, wenn der Testklient sich trennt, liegt danach
+aber als eigener Ordner in `aufnahmen/`.
+

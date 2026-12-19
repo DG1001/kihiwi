@@ -33,6 +33,21 @@ schaltet es auch auf Anfrage aus. Der Prefix-Cache wirkt (0,4 s statt 4,6 s bei
 Die Werkzeugrunde braucht `WERKZEUG_TOKEN = 400` (siehe `llm.py`): Qwen4 schreibt
 Rechercheaufträge bis 283 Token lang, bei 80 brach jeder ab.
 
+**Muse Glimmer 1.5** (`model-switch glimmer`, dichtes 30B-Modell über llama.cpp,
+Modellname `muse-glimmer-1.5`) denkt ohne Angabe auf der höchsten Stufe `xhigh` und
+kennt keinen Ausschalter: `reasoning_effort` nimmt nur `low`, `medium`, `high`,
+`xhigh` an (alles andere bricht die Vorlage mit einer Ausnahme ab), und
+`enable_thinking: false` wird überhört. `reasoning_budget_tokens: 0` wirkt bei
+llama.cpp nicht, weil es in der Vorlage keine Denk-Marken erkennt.
+`denkschalter_fuer()` schickt deshalb `reasoning_effort: "low"`. Gemessen am
+19.12.2026 mit einer kurzen Wissensfrage ohne Suche: ohne Schalter 24 s und keine
+Antwort (600 Token nur Denken), mit `enable_thinking: false` 18,6 s, mit `low`
+3,3–4,3 s. Über den Sprachdienst mit Suche (`testaudio/f1.wav`) **18 s bis zum
+ersten Ton**, gegenüber 2,5–9 s mit Qwen4: zwei Modellrunden, vor jeder rund
+100–200 Token Denken, und ein dichtes Modell erzeugt Prosa nur mit gut 20 tok/s
+(Quelltext rund 40, dank Entwurfsmodell). Für den Prüfstand ist es so schnell wie
+Qwen4, für die Sprache zu langsam.
+
 **Rechercheagent (Hermes) und `reasoning_effort`.** Hermes nimmt den Wert sonst aus
 `~/.hermes/config.yaml` (Schlüssel `reasoning_effort`), einer Datei außerhalb des
 Repos. Qwen4 lehnt `medium` und `minimal` mit HTTP 400 ab ("unsupported Qwen4

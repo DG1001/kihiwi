@@ -57,12 +57,20 @@ def _modell_nachschlagen() -> str | None:
 #   Kolibri-1           ohne Schalter: keine Antwort auf vier von vier
 #                       mit  Schalter: 1,4-3,3 s (06.10.2026) -- die
 #                       Vorlage denkt ungefragt auf Stufe "high"
+#   Muse Glimmer 1.5    ohne Schalter: 24 s, 600 Token nur Denken, keine Antwort
+#                       enable_thinking: 18,6 s -- wird ueberhoert
+#                       reasoning_effort low: 4,3 s, 98 Token (19.12.2026)
+#                       Es kennt nur Stufen (low bis xhigh, Vorgabe xhigh),
+#                       keinen Ausschalter; low ist die niedrigste.
 #
 # Nach dem Namen und nicht nach einer Probe: eine Probe kostet einen Aufruf
 # bei jedem Start, und der Name steht ohnehin fest. Wer ein Modell findet,
 # das hier fehlt, traegt es ein -- oder setzt KIHIWI_LLM_ZUSATZ von Hand,
-# das hat Vorrang.
-_DENKER = ("glm-", "qwen3.8-flash", "kolibri")
+# das hat Vorrang. Der Schluessel ist ein Teil des Modellnamens, der Wert
+# das, was als chat_template_kwargs mitgeht.
+_AUS = {"enable_thinking": False}
+_DENKSCHALTER = (("glm-", _AUS), ("qwen3.8-flash", _AUS), ("kolibri", _AUS),
+                 ("muse-glimmer", {"reasoning_effort": "low"}))
 
 
 def denkschalter_fuer(rumpf: dict, modell: str) -> None:
@@ -76,8 +84,11 @@ def denkschalter_fuer(rumpf: dict, modell: str) -> None:
     """
     if konfig.LLM_ZUSATZ:          # Vorgabe von Hand schlaegt die Automatik
         return
-    if any(teil in (modell or "").lower() for teil in _DENKER):
-        rumpf["chat_template_kwargs"] = {"enable_thinking": False}
+    name = (modell or "").lower()
+    for teil, schalter in _DENKSCHALTER:
+        if teil in name:
+            rumpf["chat_template_kwargs"] = dict(schalter)
+            return
 
 
 def _denkschalter(rumpf: dict) -> None:
