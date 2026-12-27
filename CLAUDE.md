@@ -27,7 +27,8 @@ Entscheidungen und Fehlschläge zusätzlich als Eintrag in `entwicklung.md`.
   übernimmt den angebotenen Modellnamen selbst. Dauerhaft ändern sich nur: `PROFIL_VORGABE`
   in `dienste.sh` und `LLM_MODEL` in `konfig.py`. Prüfen, ob das Modell Besonderheiten hat:
   `RECHERCHE_DENKEN_JE_MODELL` in `konfig.py` (welche `reasoning_effort`-Werte es annimmt),
-  `WERKZEUG_TOKEN` in `llm.py` (Länge der Werkzeugaufrufe), `GPU_UTIL` im Profil, und für
+  `WERKZEUG_TOKEN` in `llm.py` (Länge der Werkzeugaufrufe), `_DENKSCHALTER` und
+  `_DENKZUSCHLAG` in `llm.py` (Denken abschalten oder Platz dafür lassen), `GPU_UTIL` im Profil, und für
   die Nacht-Lagebilder die Liste `modelle` in `wissen/lagebild.py`. Danach
   `.venv/bin/python -m wissen.recherche_test --live`.
 - **Dienste über `./dienste.sh`** starten, stoppen und prüfen.

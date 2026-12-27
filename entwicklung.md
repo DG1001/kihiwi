@@ -2810,7 +2810,18 @@ und dieses Denken zählt gegen `max_tokens`. Bei den langen Fundstellen von
 der Konferenz waren die Fundstellen kürzer (1.448 Token), dort brauchte die
 Wissensfrage 191 von 200 Token.
 
-**Offen.** Den Ausfall verhindert erst ein größeres Antwortbudget für denkende
-Modelle, etwa ein Zuschlag je Modell neben `_DENKSCHALTER`. Schneller wird der
-erste Ton dadurch nicht: Er kommt erst, wenn das Denken vorbei ist. Zahlen in
-`technisch.md`.
+**Entscheidung.** Denkende Modelle bekommen einen Zuschlag aufs Budget
+(`_DENKZUSCHLAG` in `llm.py`, Glimmer 400 Token), angewandt in
+`denkschalter_fuer()`. So gilt er auch für die Stapelwerkzeuge, die ihre
+Anfragen selbst bauen. Schneller wird der erste Ton dadurch nicht, er kommt erst
+nach dem Denken. Aber die Antwort kommt: nachgemessen fünf von fünf, Median
+13,6 s bis zum ersten Ton. Zahlen in `technisch.md`.
+
+**Zwei Fallen beim Einbau.** (1) `_anfragen()` wendet den Denkschalter bei der
+Wiederholung nach einem 404 ein zweites Mal an. Ohne Zurücksetzen auf das
+ursprüngliche Budget wären es dann 1.000 statt 600 Token gewesen. (2) Die
+Endpunkt-Probe `p_fertig` fragt mit `max_tokens: 1` nur die Wahrscheinlichkeit
+des ersten Tokens ab. Mit Zuschlag erzeugte Glimmer dort 92 Token, und das
+kostete vor jeder Antwort rund 2 s. Aufgefallen ist das erst an den Zeiten der
+ersten Nachmessung (Median 16,2 s), nicht an den Tests. Anfragen mit `logprobs`
+sind deshalb ausgenommen. Beide Fälle stehen in `sprachdienst/llm_test.py`.

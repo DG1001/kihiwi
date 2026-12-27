@@ -72,19 +72,40 @@ _AUS = {"enable_thinking": False}
 _DENKSCHALTER = (("glm-", _AUS), ("qwen3.8-flash", _AUS), ("kolibri", _AUS),
                  ("muse-glimmer", {"reasoning_effort": "low"}))
 
+# Token, die ein Modell trotz Denkschalter noch fuers Nachdenken braucht. Sie
+# kommen auf jedes `max_tokens` obendrauf, weil das Denken gegen dieses Budget
+# zaehlt. Glimmer kennt keinen Ausschalter; auf `low` verbrauchte es am
+# 27.12.2026 bei einer Wissensfrage mit langen Fundstellen (rund 3.700 Token
+# Prompt) die ganzen 200 Token der Schlussantwort fuers Denken: zwei von drei
+# Antworten leer, die dritte nach dem ersten Satz abgeschnitten. Der erste Ton
+# kommt dadurch nicht frueher -- erst wenn das Denken vorbei ist --, aber er
+# kommt.
+_DENKZUSCHLAG = (("muse-glimmer", 400),)
+
 
 def denkschalter_fuer(rumpf: dict, modell: str) -> None:
-    """Bei einem Reasoning-Modell das Nachdenken abschalten.
+    """Bei einem Reasoning-Modell das Nachdenken abschalten oder, wo das
+    nicht geht, ihm Platz im Budget lassen.
 
     Oeffentlich, weil die Stapelwerkzeuge ihre Anfragen selbst bauen und
     diesen Weg nicht gehen. Am 16.09.2026 lief die Erschliessung ohne den
     Schalter gegen Qwen3.8-Flash-Next: 56 Abschnitte "ohne Ertrag", weil das
     Nachdenken die 120 Token verbrauchte und nichts uebrig blieb. Der Schalter
     gehoert an jede Anfrage, nicht nur an die des Sprachdienstes.
+
+    Der Zuschlag gilt auch bei einer Vorgabe von Hand: die aendert, wie das
+    Modell denkt, nicht dass es denkt. Er gilt nicht fuer Proben, die nur
+    die Wahrscheinlichkeiten der ersten Token lesen (`logprobs`, etwa die
+    Endpunkt-Probe `p_fertig`): dort waere er nur Wartezeit.
     """
+    name = (modell or "").lower()
+    if "max_tokens" in rumpf and not rumpf.get("logprobs"):
+        for teil, zuschlag in _DENKZUSCHLAG:
+            if teil in name:
+                rumpf["max_tokens"] += zuschlag
+                break
     if konfig.LLM_ZUSATZ:          # Vorgabe von Hand schlaegt die Automatik
         return
-    name = (modell or "").lower()
     for teil, schalter in _DENKSCHALTER:
         if teil in name:
             rumpf["chat_template_kwargs"] = dict(schalter)
@@ -102,8 +123,11 @@ def _anfragen(rumpf: dict, timeout: int):
     laesst -- und der einzige, der sonst tagelang unbemerkt bleibt. Alle
     Anfragen laufen durch diese Stelle, damit es nur eine gibt, die heilt.
     """
+    basis = rumpf.get("max_tokens")
     for letzter in (False, True):
         rumpf["model"] = _modellname()
+        if basis is not None:      # sonst stapelt sich der Denkzuschlag
+            rumpf["max_tokens"] = basis
         _denkschalter(rumpf)
         req = urllib.request.Request(
             f"{konfig.LLM_URL}/chat/completions",

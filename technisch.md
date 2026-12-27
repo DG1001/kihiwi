@@ -64,10 +64,26 @@ In einer Jitsi-Konferenz am selben Tag ging es glatt, weil die Fundstellen
 kürzer waren. Bis zum ersten Satz, gemessen ab dem fertigen Transkript:
 Plauderei 2,4 s (68 Token erzeugt), Wissensfrage 8,1 s (1.448 Token Prompt, 191
 Token erzeugt, also knapp unter der Grenze), Websuche 7,7 s (148 Token). Die
-Ansage „Ich schaue kurz im Netz nach“ kam sofort. Ob eine Antwort kommt, hängt
-also an der Länge der Fundstellen. Für den Prüfstand ist Glimmer so schnell wie
-Qwen4. Für die Sprache ist es bei kurzen Fundstellen brauchbar, bei langen
-unzuverlässig, solange das Antwortbudget nicht auch das Denken abdeckt.
+Ansage „Ich schaue kurz im Netz nach“ kam sofort. Ob eine Antwort kommt, hing
+also an der Länge der Fundstellen.
+
+**Denkzuschlag.** Seit dem 27.12.2026 legt `denkschalter_fuer()` bei Glimmer
+400 Token auf jedes `max_tokens` (`_DENKZUSCHLAG` in `llm.py`), auch bei einer
+Vorgabe von Hand, weil das Modell dann trotzdem denkt. Ausgenommen sind Proben
+mit `logprobs`: Die Endpunkt-Probe `p_fertig` will genau ein Token. Mit Zuschlag
+erzeugte Glimmer dort 92 Token, und das kostete vor jeder Antwort rund 2 s, bis
+die Ausnahme kam. `_anfragen()` setzt das Budget vor der Wiederholung nach einem
+404 zurück, sonst stapelt sich der Zuschlag. Test: `sprachdienst/llm_test.py`.
+
+Nachgemessen warm mit `f1.wav`, fünf Läufe nach einem Aufwärmlauf: **alle
+Antworten vollständig**, 11,0 / 11,95 / 13,6 / 14,0 / 14,9 s bis zum ersten Ton
+(Median 13,6 s). Erzeugt wurden 189–332 Token je Antwort (mit Aufwärmlauf),
+also deutlich mehr als die alten 200 und mit Luft bis 600. Ohne Zuschlag wären
+fünf der sechs Läufe abgeschnitten worden oder leer geblieben. Der erste Ton
+kommt erst nach dem Denken: Prompt rund 3,5 s, Denken 6–10 s, das Transkript
+1,35 s vorweg. Für den Prüfstand ist Glimmer so schnell wie Qwen4, für die
+Sprache jetzt verlässlich, aber bei langen Fundstellen deutlich langsamer
+(Qwen4: 2,5–9 s).
 
 **Rechercheagent (Hermes) und `reasoning_effort`.** Hermes nimmt den Wert sonst aus
 `~/.hermes/config.yaml` (Schlüssel `reasoning_effort`), einer Datei außerhalb des
