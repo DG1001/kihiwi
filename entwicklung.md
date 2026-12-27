@@ -2825,3 +2825,10 @@ des ersten Tokens ab. Mit Zuschlag erzeugte Glimmer dort 92 Token, und das
 kostete vor jeder Antwort rund 2 s. Aufgefallen ist das erst an den Zeiten der
 ersten Nachmessung (Median 16,2 s), nicht an den Tests. Anfragen mit `logprobs`
 sind deshalb ausgenommen. Beide Fälle stehen in `sprachdienst/llm_test.py`.
+
+**Wissensabgleich mit Glimmer, am Abend desselben Tages.** Der erste große
+Nachziehlauf nach dem Zuschlag (1.286 Abschnitte) dauerte rund vier Stunden,
+davon 3,4 Stunden für die Schlagwörter. Glimmer denkt auch bei einer
+Stichwortliste rund 300 Token lang. 101 Abschnitte blieben trotz Zuschlag leer
+(Deckel 520 Token erreicht) und sind offen geblieben, nicht als „ohne Ertrag“
+vermerkt. Zahlen in `technisch.md`.

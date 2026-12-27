@@ -85,6 +85,17 @@ kommt erst nach dem Denken: Prompt rund 3,5 s, Denken 6–10 s, das Transkript
 Sprache jetzt verlässlich, aber bei langen Fundstellen deutlich langsamer
 (Qwen4: 2,5–9 s).
 
+**Erschließung mit Glimmer** (Wissensabgleich am 27.12.2026, 1.286 neue
+Abschnitte): Die Schlagwörter brauchten 12.101 s, also 9,4 s je Abschnitt, gegen
+1.312 Abschnitte in 392 s mit vLLM und 32 parallelen Anfragen (siehe
+Erschlossene Schlagwörter). Hier lief nur ein Slot, und Glimmer erzeugte im
+Median 368 Token für eine Stichwortliste mit höchstens 120, fast alles Denken.
+169 Anfragen stießen an den Deckel von 520 Token (120 plus Zuschlag), 101 davon
+blieben ganz leer. Sie zählen als gescheitert, bleiben offen und kommen beim
+nächsten Lauf wieder dran. Ohne den Zuschlag wäre bei 120 Token fast jede
+Anfrage leer geblieben. Kurzfassungen (92) brauchten 1.171 s, Vektoren 673 s.
+Ein großer Nachziehlauf dauert mit Glimmer also Stunden.
+
 **Rechercheagent (Hermes) und `reasoning_effort`.** Hermes nimmt den Wert sonst aus
 `~/.hermes/config.yaml` (Schlüssel `reasoning_effort`), einer Datei außerhalb des
 Repos. Qwen4 lehnt `medium` und `minimal` mit HTTP 400 ab ("unsupported Qwen4
