@@ -2791,3 +2791,26 @@ Kontext, Denkaufwand und Suche blieben erhalten. Geprüft: Mitschnitt der Anfrag
 `recherche_test --live`, dieselbe Recherche wie vor dem Update (91 s statt 107 s,
 richtig belegt).
 
+
+## 27.12.2026: Glimmer in der Jitsi-Konferenz, warm nachgemessen
+
+Der Jitsi-Wächter lief wieder an, seit dem 26.11. war er aus. Die Raumabfrage über
+den Jitsi-Server antwortet wieder, im November war sie wochenlang an
+SSH-Zeitüberschreitungen gescheitert. In einer echten Konferenz mit Muse
+Glimmer 1.5 liefen Anklopfen, Ton, Kamera und das Ende wie vorgesehen. Die
+Antworten kamen nach 2,4 s (Plauderei), 8,1 s (Wissensfrage) und 7,7 s
+(Websuche), also im Bereich von Qwen4 und weit unter den 18 s vom 19.12.
+
+**Gegenprobe.** Warm mit `testaudio/f1.wav`, dreimal hintereinander: 11–13 s bis
+zum ersten Ton, aber zweimal keine Antwort und einmal eine abgeschnittene. Das
+llama-server-Protokoll zeigt den Grund: Jede Schlussantwort endete bei genau 200
+Token, der Vorgabe von `antwort_mit_werkzeugen()`. Glimmer denkt auch auf `low`,
+und dieses Denken zählt gegen `max_tokens`. Bei den langen Fundstellen von
+`f1.wav` (rund 3.700 Token Prompt) reichte das Budget zweimal nur fürs Denken. In
+der Konferenz waren die Fundstellen kürzer (1.448 Token), dort brauchte die
+Wissensfrage 191 von 200 Token.
+
+**Offen.** Den Ausfall verhindert erst ein größeres Antwortbudget für denkende
+Modelle, etwa ein Zuschlag je Modell neben `_DENKSCHALTER`. Schneller wird der
+erste Ton dadurch nicht: Er kommt erst, wenn das Denken vorbei ist. Zahlen in
+`technisch.md`.

@@ -45,8 +45,29 @@ Antwort (600 Token nur Denken), mit `enable_thinking: false` 18,6 s, mit `low`
 3,3–4,3 s. Über den Sprachdienst mit Suche (`testaudio/f1.wav`) **18 s bis zum
 ersten Ton**, gegenüber 2,5–9 s mit Qwen4: zwei Modellrunden, vor jeder rund
 100–200 Token Denken, und ein dichtes Modell erzeugt Prosa nur mit gut 20 tok/s
-(Quelltext rund 40, dank Entwurfsmodell). Für den Prüfstand ist es so schnell wie
-Qwen4, für die Sprache zu langsam.
+(Quelltext rund 40, dank Entwurfsmodell).
+
+**Das Denken frisst das Antwortbudget.** Warm nachgemessen am 27.12.2026, dreimal
+`f1.wav` hintereinander: 11,0–13,1 s bis zum ersten Ton (Transkript nach 1,35 s),
+aber **zwei von drei Läufen ohne Antwort** („Darauf habe ich keine Antwort
+bekommen“), der dritte brach nach dem ersten Satz ab. Laut llama-server-Protokoll
+endeten alle drei Schlussantworten bei genau 200 Token, der Vorgabe für
+`max_tokens` in `antwort_mit_werkzeugen()`. Glimmer schreibt sein Nachdenken auch
+auf `low` in dieses Budget, und bei rund 3.500–3.900 Token Prompt (Fundstellen
+der Vorabsuche) reichte es zweimal nur fürs Denken. Die Zeit teilt sich so auf:
+gut 3 s für den Prompt (das dichte Modell liest rund 1.100 Token/s) und rund 8 s
+für die 200 Token (23–26 tok/s; das Entwurfsmodell trifft bei deutscher Prosa nur
+11–13 % seiner Entwürfe, bei Quelltext deutlich mehr). Woher der Unterschied zu
+den 18 s vom 19.12. kommt, ist nicht geklärt.
+
+In einer Jitsi-Konferenz am selben Tag ging es glatt, weil die Fundstellen
+kürzer waren. Bis zum ersten Satz, gemessen ab dem fertigen Transkript:
+Plauderei 2,4 s (68 Token erzeugt), Wissensfrage 8,1 s (1.448 Token Prompt, 191
+Token erzeugt, also knapp unter der Grenze), Websuche 7,7 s (148 Token). Die
+Ansage „Ich schaue kurz im Netz nach“ kam sofort. Ob eine Antwort kommt, hängt
+also an der Länge der Fundstellen. Für den Prüfstand ist Glimmer so schnell wie
+Qwen4. Für die Sprache ist es bei kurzen Fundstellen brauchbar, bei langen
+unzuverlässig, solange das Antwortbudget nicht auch das Denken abdeckt.
 
 **Rechercheagent (Hermes) und `reasoning_effort`.** Hermes nimmt den Wert sonst aus
 `~/.hermes/config.yaml` (Schlüssel `reasoning_effort`), einer Datei außerhalb des
@@ -525,7 +546,9 @@ Kiwis im Raum und antworteten beide). `status` zeigt sie mit Raum an.
 - Getestet 01.11.2026 in einer echten Konferenz: Kiwi kommt durch die Lobby,
   hört über alle Teilnehmer, antwortet hörbar, „Audioaufzeichnung
   starten/stoppen“ wirkt und der rote Balken erscheint in der Kachel; der
-  Avatar nickt, denkt und spricht wie vorgesehen.
+  Avatar nickt, denkt und spricht wie vorgesehen. Am 27.12.2026 noch einmal
+  mit Muse Glimmer 1.5 über den Wächter: Anklopfen, Ton, Kamera und das Ende
+  beim Hinauswerfen liefen wie vorgesehen (Antwortzeiten oben bei Glimmer).
 - Geprüft 01.11.2026 ohne Konferenz, per Rückkopplung zweier
   `RTCPeerConnection` in der Seite: 440 Hz hinein kommen mit 31 Blöcken/s
   und 441 Hz bei der Brücke an; 660 Hz als Sprachausgabe sind auf der
