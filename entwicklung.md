@@ -2836,3 +2836,7 @@ vermerkt. Zahlen in `technisch.md`.
 **Nachgeholt mit Qwen4, 28.12.2026.** Dieselben 101 Abschnitte mit
 `qwen4moe-voice`: alle erschlossen, 41 s. Für Stapelläufe zählt, dass das Modell
 nicht denkt und der Motor viele Anfragen nebeneinander bedient.
+
+Dabei fiel auf, dass die Erschließung den eingestellten Modellnamen vermerkte statt
+des benutzten: Die Glimmer-Einträge standen als Qwen4 in der Tabelle und waren nur
+am Zeitstempel zu erkennen. Behoben, danach alle 1.185 mit Qwen4 neu erzeugt (454 s).

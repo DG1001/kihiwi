@@ -101,6 +101,15 @@ alle 101 erschlossen, keiner gescheitert, 41 s mit 32 parallelen Anfragen (0,4 s
 Abschnitt). Vor einem großen Abgleich also auf Qwen4 wechseln. Reicht das
 Nachholen der Schlagwörter, genügt `./dienste.sh wissen erschliessen`.
 
+Danach wurden auch die 1.185 mit Glimmer erzeugten Einträge neu gebaut: 454 s (0,38 s je
+Abschnitt), keiner gescheitert, 3 ohne Ertrag. Auf denselben Abschnitten liefert
+Qwen4 im Median 15 Begriffe, Glimmer 13. Verlangt sind 8 bis 14; Qwen4 liegt bei
+701 Abschnitten darüber, Glimmer bei 49. Ob die Suche dadurch besser trifft,
+ist nicht gemessen. Die Spalte `modell` in `erschliessung` nennt seit dem 28.12.2026
+das Modell, das geantwortet hat, vorher den eingestellten Namen; ältere Angaben
+sind nach einem Modellwechsel also unzuverlässig. Test:
+`.venv/bin/python -m wissen.erschliessen_test`.
+
 **Rechercheagent (Hermes) und `reasoning_effort`.** Hermes nimmt den Wert sonst aus
 `~/.hermes/config.yaml` (Schlüssel `reasoning_effort`), einer Datei außerhalb des
 Repos. Qwen4 lehnt `medium` und `minimal` mit HTTP 400 ab ("unsupported Qwen4

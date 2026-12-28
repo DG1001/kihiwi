@@ -228,7 +228,7 @@ async def alles(nur_fehlende: bool = True, grenze: int | None = None) -> dict:
         aus = [x for x in await asyncio.gather(*(eine(r, t) for r, t in teil)) if x]
         for rowid, h, w in aus:
             c.execute("INSERT OR REPLACE INTO erschliessung (hash,woerter,modell,stand) "
-                      "VALUES (?,?,?,?)", (h, w, konfig.LLM_MODEL, stand))
+                      "VALUES (?,?,?,?)", (h, w, modell, stand))
             c.execute("UPDATE abschnitte SET schlagwoerter=? WHERE rowid=?", (w, rowid))
         c.commit()
         print(f"    {min(i + BLOCK, len(zeilen))}/{len(zeilen)} "
