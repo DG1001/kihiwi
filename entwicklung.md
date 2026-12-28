@@ -2832,3 +2832,7 @@ davon 3,4 Stunden für die Schlagwörter. Glimmer denkt auch bei einer
 Stichwortliste rund 300 Token lang. 101 Abschnitte blieben trotz Zuschlag leer
 (Deckel 520 Token erreicht) und sind offen geblieben, nicht als „ohne Ertrag“
 vermerkt. Zahlen in `technisch.md`.
+
+**Nachgeholt mit Qwen4, 28.12.2026.** Dieselben 101 Abschnitte mit
+`qwen4moe-voice`: alle erschlossen, 41 s. Für Stapelläufe zählt, dass das Modell
+nicht denkt und der Motor viele Anfragen nebeneinander bedient.

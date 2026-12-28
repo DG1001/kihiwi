@@ -96,6 +96,11 @@ nächsten Lauf wieder dran. Ohne den Zuschlag wäre bei 120 Token fast jede
 Anfrage leer geblieben. Kurzfassungen (92) brauchten 1.171 s, Vektoren 673 s.
 Ein großer Nachziehlauf dauert mit Glimmer also Stunden.
 
+Am 28.12.2026 liefen die 101 leer gebliebenen Abschnitte mit `qwen4moe-voice` nach:
+alle 101 erschlossen, keiner gescheitert, 41 s mit 32 parallelen Anfragen (0,4 s je
+Abschnitt). Vor einem großen Abgleich also auf Qwen4 wechseln. Reicht das
+Nachholen der Schlagwörter, genügt `./dienste.sh wissen erschliessen`.
+
 **Rechercheagent (Hermes) und `reasoning_effort`.** Hermes nimmt den Wert sonst aus
 `~/.hermes/config.yaml` (Schlüssel `reasoning_effort`), einer Datei außerhalb des
 Repos. Qwen4 lehnt `medium` und `minimal` mit HTTP 400 ab ("unsupported Qwen4
